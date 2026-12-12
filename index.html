@@ -1,0 +1,2048 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Системная аналитика лидерборда ТПУ — проектное досье</title>
+  <meta name="description" content="Два контура лидерборда ТПУ: мероприятия с оценкой и расписание выступлений. Помесячная оценка наставников, целевая база на 47 таблиц и 369 полей, контракты API, решения и приёмка.">
+  <meta name="theme-color" content="#0d1f16">
+  <meta property="og:title" content="Системная аналитика лидерборда ТПУ">
+  <meta property="og:description" content="Требования, контракты и база данных для мероприятий, оценки и расписания.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="rail" aria-label="Навигация по материалам">
+    <a class="brand" href="#top">
+      <img src="assets/img/tpu-logo.png" alt="Логотип ТПУ" width="829" height="179">
+      <span class="brand-text">
+        <strong>Лидерборд ТПУ</strong>
+        <span>Системная аналитика</span>
+      </span>
+    </a>
+
+    <button class="menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="nav">
+      <span class="menu-toggle-label">Разделы</span>
+      <span class="menu-toggle-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+
+    <nav class="nav" id="nav" aria-label="Разделы сайта">
+      <a href="#overview"><span>01</span>Задача</a>
+      <a href="#systems"><span>02</span>Контуры</a>
+      <a href="#events"><span>03</span>Мероприятия</a>
+      <a href="#schedule"><span>04</span>Расписание</a>
+      <a href="#mentor"><span>05</span>Наставники</a>
+      <a href="#database"><span>06</span>База данных</a>
+      <a href="#quality"><span>07</span>Контракты</a>
+      <a href="#decisions"><span>08</span>Решения</a>
+      <a href="#plan"><span>09</span>План</a>
+      <button class="nav-print" type="button" data-print>Печать / PDF</button>
+    </nav>
+
+    <div class="rail-foot">
+      <b>Документация v2.0</b>
+      17.11.2026 · ERD v1.0<br>
+      Оценка наставников v2.1 · 16.11.2026
+      <span class="status">черновик для согласования</span>
+      <button class="rail-print" type="button" id="print-page" data-print>Печать / PDF</button>
+    </div>
+  </header>
+
+  <div class="menu-scrim" id="menu-scrim" hidden></div>
+
+  <main class="main" id="content">
+    <div class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="doc-label reveal reveal-1">
+            <span>Проектная документация</span>
+            <span>17 ноября 2026</span>
+            <span class="stamp">версия 2.0</span>
+          </div>
+
+          <h1 id="hero-title" class="reveal reveal-2">
+            Системная аналитика
+            <span class="h1-second">лидерборда ТПУ</span>
+          </h1>
+
+          <p class="hero-lede reveal reveal-3">
+            Два контура — мероприятия с оценкой и расписание выступлений —
+            и помесячная оценка наставников. Одна целевая модель данных
+            на 47 таблиц, контракты API, правила, приёмка и план внедрения.
+          </p>
+
+          <div class="hero-meta reveal reveal-4">
+            <div><b>Роль</b>системный аналитик</div>
+            <div><b>Аудитория</b>команда · QA · заказчик</div>
+            <div><b>Стек</b>Django · PostgreSQL · React</div>
+            <div><b>Статус</b>черновик для согласования</div>
+          </div>
+        </div>
+
+        <figure class="hero-plate reveal reveal-3">
+          <svg viewBox="0 0 520 436" role="img" aria-labelledby="schema-title schema-desc">
+            <title id="schema-title">Фрагмент целевой схемы данных</title>
+            <desc id="schema-desc">Четыре таблицы: events, event_teams, teams и evaluations. event_teams связывает мероприятие, команду и оценку.</desc>
+
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8b63"></path>
+              </marker>
+              <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+                <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#1a3826" stroke-width="0.6"></path>
+              </pattern>
+            </defs>
+
+            <rect width="520" height="436" fill="#0d1f16"></rect>
+            <rect width="520" height="436" fill="url(#grid)" opacity="0.75"></rect>
+
+            <text class="schema-caption" x="18" y="22">PUBLIC · EVENT CONTOUR</text>
+            <text class="schema-caption" x="502" y="22" text-anchor="end">POSTGRESQL 16</text>
+
+            <!-- events -->
+            <g>
+              <rect class="schema-node" x="18" y="42" width="214" height="112" rx="2"></rect>
+              <rect class="schema-node-head" x="18" y="42" width="214" height="24" rx="2"></rect>
+              <text class="schema-title" x="28" y="59">events</text>
+              <text class="schema-field" x="28" y="82">id</text>
+              <text class="schema-field schema-key" x="196" y="82" text-anchor="end">PK</text>
+              <text class="schema-field" x="28" y="99">type · predefense / defense</text>
+              <text class="schema-field" x="28" y="116">event_date · start_time</text>
+              <text class="schema-field" x="28" y="133">publication_status</text>
+            </g>
+
+            <!-- event_teams -->
+            <g>
+              <rect class="schema-node" x="288" y="42" width="214" height="112" rx="2"></rect>
+              <rect class="schema-node-head" x="288" y="42" width="214" height="24" rx="2"></rect>
+              <text class="schema-title" x="298" y="59">event_teams</text>
+              <text class="schema-field" x="298" y="82">event_id</text>
+              <text class="schema-field schema-key" x="492" y="82" text-anchor="end">FK</text>
+              <text class="schema-field" x="298" y="99">team_id · section_id</text>
+              <text class="schema-field" x="298" y="116">position · order_source</text>
+              <text class="schema-field" x="298" y="133">absent</text>
+            </g>
+
+            <!-- teams -->
+            <g>
+              <rect class="schema-node" x="18" y="286" width="214" height="112" rx="2"></rect>
+              <rect class="schema-node-head" x="18" y="286" width="214" height="24" rx="2"></rect>
+              <text class="schema-title" x="28" y="303">teams</text>
+              <text class="schema-field" x="28" y="326">team_id</text>
+              <text class="schema-field schema-key" x="196" y="326" text-anchor="end">PK</text>
+              <text class="schema-field" x="28" y="343">project_id</text>
+              <text class="schema-field" x="28" y="360">external_id · UNIQUE</text>
+              <text class="schema-field" x="28" y="377">campus team identity</text>
+            </g>
+
+            <!-- evaluations -->
+            <g>
+              <rect class="schema-node" x="288" y="286" width="214" height="112" rx="2"></rect>
+              <rect class="schema-node-head" x="288" y="286" width="214" height="24" rx="2"></rect>
+              <text class="schema-title" x="298" y="303">evaluations</text>
+              <text class="schema-field" x="298" y="326">event_team_id</text>
+              <text class="schema-field schema-key" x="492" y="326" text-anchor="end">FK</text>
+              <text class="schema-field" x="298" y="343">expert_id · status</text>
+              <text class="schema-field" x="298" y="360">comment · submitted_at</text>
+              <text class="schema-field" x="298" y="377">UNIQUE (team, expert)</text>
+            </g>
+
+            <path class="schema-link" d="M 232 98 L 288 98" marker-end="url(#arrow)"></path>
+            <text class="schema-caption" x="260" y="88" text-anchor="middle">1:N</text>
+
+            <path class="schema-link" d="M 124 286 L 124 238 L 350 238 L 350 154" marker-end="url(#arrow)"></path>
+            <text class="schema-caption" x="146" y="230">1:N · контракт</text>
+
+            <path class="schema-link" d="M 395 154 L 395 286" marker-end="url(#arrow)"></path>
+            <text class="schema-caption" x="405" y="222">1:N</text>
+
+            <text class="schema-caption" x="18" y="424">section_id / position — единственный писатель: schedule</text>
+          </svg>
+          <figcaption>
+            <span>Фрагмент схемы: участие команды — контракт двух систем</span>
+            <b>47 таблиц · 369 полей</b>
+          </figcaption>
+        </figure>
+      </section>
+
+      <div class="ledger" aria-label="Ключевые показатели проекта">
+        <div class="ledger-item"><strong>3</strong><span>контура в одной базе</span></div>
+        <div class="ledger-item"><strong>47</strong><span>таблиц в целевой схеме</span></div>
+        <div class="ledger-item"><strong>369</strong><span>полей с бизнес-смыслом</span></div>
+        <div class="ledger-item"><strong>22</strong><span>принятых решения</span></div>
+        <div class="ledger-item"><strong>46</strong><span>нефункциональных требований</span></div>
+        <div class="ledger-item"><strong>50</strong><span>кодов ошибок API</span></div>
+      </div>
+
+      <!-- ================= 01 OVERVIEW ================= -->
+      <section class="section" id="overview" aria-labelledby="overview-title">
+        <div class="section-grid">
+          <header class="section-head">
+            <div class="section-num">01<span>контекст</span></div>
+            <div>
+              <h2 id="overview-title">Задача была не нарисовать экраны, а собрать систему в целое</h2>
+              <p class="standfirst">
+                В коде лидерборда уже были студенты, проекты, команды и рейтинг.
+                Мероприятий, расписания и оценки наставников не было ни в моделях,
+                ни в API — только в документации и прототипе. Нужно было превратить
+                это в один проектируемый контур.
+              </p>
+            </div>
+          </header>
+
+          <div class="section-body">
+            <p class="lede">
+              Я работал на стыке трёх источников: фактического Django-бэкенда,
+              React-фронтенда и прототипа v5. Документация должна была не описывать
+              прототип, а задать систему, которую можно реализовать и проверить.
+            </p>
+
+            <ol class="lead-list">
+              <li>
+                <b>Развести границы</b>
+                <span>Кто владеет временем и порядком выступлений; что происходит,
+                если расписание не подключено; какие данные остаются в ядре,
+                а какие появляются в подсистемах.</span>
+              </li>
+              <li>
+                <b>Сверить данные</b>
+                <span>Публичный id человека — логин, а не bigint; в ядре нет
+                отделений; у команд нет id витрины; строки «Наставник» синхронизация
+                не создаёт. Эти расхождения меняют ERD, а не только текст.</span>
+              </li>
+              <li>
+                <b>Довести до проверки</b>
+                <span>Каждое правило — до кода ошибки, поля, текста и приёмочного
+                сценария. Не «нужно валидировать», а что именно, в каком ответе
+                и на каком экране.</span>
+              </li>
+            </ol>
+
+            <h3>Что было на входе</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Источник</th>
+                    <th>Что дал</th>
+                    <th>Статус сведений</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Бэкенд</strong><br><span class="small">Django 5.1 · PostgreSQL · DRF · Celery</span></td>
+                    <td>Фактическая схема ядра, модели, миграции, дефекты входа,
+                        согласия, прав и обработчика ошибок.</td>
+                    <td><span class="chip green">факт</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Фронтенд</strong><br><span class="small">React · TypeScript · Vite</span></td>
+                    <td>Реальные типы, маршруты и API-клиент. Подтвердил,
+                        что публичный id студента — <code>login</code>.</td>
+                    <td><span class="chip green">факт</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Прототип v5</strong></td>
+                    <td>Экраны, тексты, состояния и порядок шагов. Логику,
+                        которую он показывает иначе, документ переопределяет.</td>
+                    <td><span class="chip amber">иллюстрация</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Главный документ фичи</strong></td>
+                    <td>Допущения A26–A41, контракты, история версий 1.0 → 2.0.</td>
+                    <td><span class="chip amber">допущения</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <blockquote class="pullquote">
+              <p>Прототип — иллюстрация интерфейса. Логику, которую он показывает иначе, документ переопределяет.</p>
+              <cite>leaderboard-docs · 01_about.md</cite>
+            </blockquote>
+
+            <h3>Что получилось в итоге</h3>
+            <p>
+              Три связанных документа: техническая документация двух систем
+              (13 разделов, 12 диаграмм), документация помесячной оценки
+              наставников (13 разделов, формулы и 22 вопроса) и полная ERD
+              всего лидерборда (47 таблиц, словарь 369 полей, DDL, views,
+              триггер и демо-база PostgreSQL).
+            </p>
+            <p>
+              Это не «описание того, что уже есть». Это проектное решение:
+              что строить, в каком порядке, какими контрактами и по каким
+              критериям принимать. Поэтому в документах есть не только схемы,
+              но и коды ошибок, тексты интерфейса, риски и зависимости
+              от заказчика.
+            </p>
+
+            <div class="callout">
+              <span class="callout-label">Главный принцип работы</span>
+              <p>
+                Требование считается переданным, когда у него есть владелец
+                в модели данных, контракт в API, поведение в интерфейсе
+                и проверка в приёмке. Если чего-то не хватает — это открытый
+                вопрос, а не «деталь реализации».
+              </p>
+            </div>
+          </div>
+
+          <aside class="margin" aria-label="Заметки к разделу">
+            <div class="margin-block">
+              <span class="margin-label">В цифрах</span>
+              <p><b>≈9 000 строк</b> документации и DDL. <b>12 + 5 + 6</b> диаграмм:
+              системы, оценка наставников, ERD базы.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Проверяемость</span>
+              <p>Словарь полей сверен с демо-БД: <code>python3 tools/field_dictionary.py --check</code>.
+              Ответ: 47 таблиц, 369 полей, лишних нет.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Статус</span>
+              <p>Черновик для согласования с командой. Заказчиком не утверждён;
+              допущения помечены явно.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 02 SYSTEMS ================= -->
+      <section class="section" id="systems" aria-labelledby="systems-title">
+        <div class="section-grid">
+          <header class="section-head">
+            <div class="section-num">02<span>архитектура</span></div>
+            <div>
+              <h2 id="systems-title">Два контура и одна общая база</h2>
+              <p class="standfirst">
+                Система 1 отвечает за мероприятие и оценку. Система 2 — за время
+                и порядок выступлений. Третья подсистема — помесячная оценка
+                наставников — добавляет свой слой в ту же базу.
+              </p>
+            </div>
+          </header>
+
+          <div class="section-body">
+            <div class="map" role="img" aria-label="Направление зависимостей: расписание импортирует оценки, оценки импортируют мероприятия">
+              <div class="map-node">
+                <span class="map-kicker">Система 2</span>
+                <div>
+                  <strong>Расписание</strong>
+                  <small>сетка · слоты · отметки · решатель · публикация</small>
+                </div>
+              </div>
+              <div class="map-arrow" aria-hidden="true">→</div>
+              <div class="map-node deep">
+                <span class="map-kicker">Контракт</span>
+                <div>
+                  <strong>Оценки</strong>
+                  <small>оценочные листы · эксперты · баллы · итоги</small>
+                </div>
+              </div>
+              <div class="map-arrow" aria-hidden="true">→</div>
+              <div class="map-node">
+                <span class="map-kicker">Система 1</span>
+                <div>
+                  <strong>Мероприятия</strong>
+                  <small>карточка · аудитории · команды · анонсы</small>
+                </div>
+              </div>
+            </div>
+            <p class="map-note">
+              Импорты только в одну сторону: <code>schedule → evaluations → events</code>.
+              Обратной синхронизации нет; влияние расписания на оценку идёт через
+              зарегистрированные проверки, а не через импорт.
+            </p>
+
+            <figure class="plate">
+              <button class="plate-open" type="button" data-img="assets/img/components-events.png" data-caption="Компоненты и направление зависимостей. Пунктиром показаны регистрации проверок при старте." aria-label="Открыть диаграмму компонентов">
+                <img src="assets/img/components-events.png" alt="Три Django-приложения: schedule зависит от evaluations, evaluations — от events" loading="lazy" width="1568" height="490">
+              </button>
+              <figcaption>
+                <span><span class="fig-num">Рис. 1</span> Компоненты и направление зависимостей</span>
+                <span class="fig-src">source/diagrams/components.png</span>
+              </figcaption>
+            </figure>
+
+            <div class="system-list">
+              <article class="system-row">
+                <div class="sys-code">01</div>
+                <div>
+                  <h3>Мероприятия и оценка</h3>
+                  <p>Три типа мероприятий, конструктор оценочных листов,
+                     аудитории и эксперты, приём оценок с телефона, итоги
+                     и вердикт, защита из предзащиты, анонсы и акселератор.</p>
+                </div>
+                <dl>
+                  <dt>таблиц</dt><dd>15</dd>
+                  <dt>решения</dt><dd>ПР2–4, 11, 12, 15</dd>
+                  <dt>разделы</dt><dd>5–6</dd>
+                </dl>
+              </article>
+
+              <article class="system-row">
+                <div class="sys-code">02</div>
+                <div>
+                  <h3>Расписание выступлений</h3>
+                  <p>Сетка аудиторий, генерация слотов, сбор отметок наставников
+                     с лимитом, построение решателем, разбор, ручные правки
+                     и атомарная публикация.</p>
+                </div>
+                <dl>
+                  <dt>таблиц</dt><dd>7</dd>
+                  <dt>решения</dt><dd>ПР6, 16, 17, 19–22</dd>
+                  <dt>разделы</dt><dd>7–8</dd>
+                </dl>
+              </article>
+
+              <article class="system-row">
+                <div class="sys-code">03</div>
+                <div>
+                  <h3>Помесячная оценка наставников</h3>
+                  <p>Таблица «наставник × команда × критерий», снимок состава
+                     из API, чистые функции расчёта, сводка за период
+                     и неизменяемый закрытый месяц.</p>
+                </div>
+                <dl>
+                  <dt>таблиц</dt><dd>8</dd>
+                  <dt>вопросы</dt><dd>Q1–Q22</dd>
+                  <dt>формулы</dt><dd>3 уровня</dd>
+                </dl>
+              </article>
+
+              <article class="system-row">
+                <div class="sys-code">00</div>
+                <div>
+                  <h3>Ядро и идентичность</h3>
+                  <p>Студенты, проекты, команды, рейтинг, согласия
+                     и синхронизация с витриной. Не переписывается;
+                     четыре интеграционные правки связывают его с подсистемами.</p>
+                </div>
+                <dl>
+                  <dt>таблиц</dt><dd>17</dd>
+                  <dt>правки</dt><dd>R1–R4</dd>
+                  <dt>слой</dt><dd>0</dd>
+                </dl>
+              </article>
+            </div>
+
+            <h3>Три принципа, на которых держится архитектура</h3>
+            <ol class="lead-list">
+              <li>
+                <b>Единственный писатель</b>
+                <span>У мероприятия с расписанием <code>event_teams.section_id</code>
+                и <code>position</code> пишет только сервис расписания. Оценки
+                привязаны к участию команды, а не к её позиции.</span>
+              </li>
+              <li>
+                <b>Расписание необязательно</b>
+                <span>Порядок можно задать вручную или импортировать из Excel.
+                Оба пути дают одинаковые данные для оценивания; разница только
+                в том, кто их пишет.</span>
+              </li>
+              <li>
+                <b>Расширение без обратных импортов</b>
+                <span>Три реестра — <code>OpenGuard</code>, <code>OrderControl</code>,
+                <code>AnnouncementEnricher</code> — позволяют верхнему модулю
+                влиять на нижний, не нарушая направление зависимостей.</span>
+              </li>
+            </ol>
+
+            <div class="callout callout--dark">
+              <span class="callout-label">Контракт между системами</span>
+              <p>
+                <code>event_teams</code> — единственная точка, где встречаются
+                мероприятие, команда, аудитория и порядок. Расписание читает
+                команды и аудитории из системы 1, а при публикации записывает
+                обратно <code>section_id</code> и <code>position</code> в одной
+                транзакции. Оценки читают уже готовый порядок.
+              </p>
+            </div>
+          </div>
+
+          <aside class="margin" aria-label="Заметки к разделу">
+            <div class="margin-block">
+              <span class="margin-label">Граница ответственности</span>
+              <p>Система 1 владеет датой, аудиториями, командами и приёмом
+              оценок. Система 2 владеет временем, порядком и отметками.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Три реестра</span>
+              <p><code>OpenGuard</code> — можно ли открыть приём оценок.<br>
+              <code>OrderControl</code> — кто пишет порядок.<br>
+              <code>AnnouncementEnricher</code> — блок слота в анонсе.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Роли</span>
+              <p>Организатор, эксперт, тренер, студент, наставник.
+              Наставник — производная роль из состава команды, не группа Django.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 03 EVENTS ================= -->
+      <section class="section" id="events" aria-labelledby="events-title">
+        <div class="section-grid">
+          <header class="section-head">
+            <div class="section-num">03<span>система 1</span></div>
+            <div>
+              <h2 id="events-title">Мероприятия и оценка: от карточки до вердикта</h2>
+              <p class="standfirst">
+                Три типа мероприятий, один конструктор оценочных листов,
+                аудитории с экспертами, приём оценок с телефона, итоги
+                и создание защиты из предзащиты. Плюс акселератор — отдельная
+                ветка с направлениями, тренерами и материалами.
+              </p>
+            </div>
+          </header>
+
+          <div class="section-body">
+            <div class="flow" aria-label="Жизненный цикл мероприятия">
+              <div class="flow-step"><b>01</b><span>Создать мероприятие</span></div>
+              <div class="flow-step"><b>02</b><span>Опубликовать и назначить аудитории</span></div>
+              <div class="flow-step"><b>03</b><span>Подтянуть команды и экспертов</span></div>
+              <div class="flow-step"><b>04</b><span>Открыть приём оценок</span></div>
+              <div class="flow-step"><b>05</b><span>Эксперт оценивает с телефона</span></div>
+              <div class="flow-step"><b>06</b><span>Итоги и защита из предзащиты</span></div>
+            </div>
+
+            <h3>Три типа — три разных контракта</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Тип</th>
+                    <th>Что задаёт</th>
+                    <th>Оценка</th>
+                    <th>Особенность</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>predefense</code></td>
+                    <td>Правило допуска по статусам и семестру, проходной балл</td>
+                    <td>Есть</td>
+                    <td>Из неё создаётся защита; прошедшие команды переносятся</td>
+                  </tr>
+                  <tr>
+                    <td><code>defense</code></td>
+                    <td>Своя сетка и своё расписание</td>
+                    <td>Есть, без проходного балла</td>
+                    <td>Одна защита на предзащиту; шаблон наследуется по умолчанию</td>
+                  </tr>
+                  <tr>
+                    <td><code>accelerator</code></td>
+                    <td>Направления, тренеры, лимит мест, окно записи</td>
+                    <td>Нет</td>
+                    <td>Запись студента на одно направление, материалы после мероприятия</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Модель данных: 15 таблиц</h3>
+            <p>
+              Модуль разделён на два Django-приложения. <code>events</code>
+              владеет карточкой, аудиториями, командами и акселератором;
+              <code>evaluations</code> — шаблонами, критериями, экспертами
+              и баллами. <code>audit_log</code> общий для мероприятий
+              и расписания.
+            </p>
+
+            <figure class="plate">
+              <button class="plate-open" type="button" data-img="assets/img/erd-events.png" data-caption="ER-модель системы 1: мероприятия, шаблоны, критерии, аудитории, эксперты, команды, оценки, акселератор." aria-label="Открыть ER-модель системы 1">
+                <img src="assets/img/erd-events.png" alt="ER-диаграмма мероприятий и оценки: Event, Template, Criteria, Section, Team, Evaluation, Accelerator" loading="lazy" width="1568" height="1160">
+              </button>
+              <figcaption>
+                <span><span class="fig-num">Рис. 2</span> ER-модель мероприятий и оценки</span>
+                <span class="fig-src">source/diagrams/erd-events.png</span>
+              </figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table class="compact">
+                <thead>
+                  <tr><th>Группа</th><th>Таблицы</th><th>Что важно</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Оценочный лист</td>
+                    <td class="mono">templates · criteria · criterion_levels</td>
+                    <td>Максимум считается по уровням; вес критерия задаётся максимумом</td>
+                  </tr>
+                  <tr>
+                    <td>Мероприятие</td>
+                    <td class="mono">events · event_evaluations</td>
+                    <td>Тип неизменяем; публикация фиксирует шаблон и порог</td>
+                  </tr>
+                  <tr>
+                    <td>Аудитории и люди</td>
+                    <td class="mono">event_sections · section_experts · event_teams</td>
+                    <td>Эксперт только в одной аудитории; команда один раз в мероприятии</td>
+                  </tr>
+                  <tr>
+                    <td>Оценки</td>
+                    <td class="mono">evaluations · evaluation_scores</td>
+                    <td>Одна оценка на пару «участие, эксперт»; балл — из уровней критерия</td>
+                  </tr>
+                  <tr>
+                    <td>Акселератор</td>
+                    <td class="mono">accelerator_tracks · track_trainers · track_enrollments · track_materials</td>
+                    <td>Одно направление на студента; файл — только ключ в БД</td>
+                  </tr>
+                  <tr>
+                    <td>Журнал</td>
+                    <td class="mono">audit_log</td>
+                    <td>Только INSERT; хранится не менее года</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Статусы</h3>
+            <div class="plate-row">
+              <figure class="plate">
+                <button class="plate-open" type="button" data-img="assets/img/state-publication.png" data-caption="Публикация мероприятия: draft → published, без обратного перехода." aria-label="Открыть схему статусов публикации">
+                  <img src="assets/img/state-publication.png" alt="Статусы публикации мероприятия" loading="lazy" width="1568" height="910">
+                </button>
+                <figcaption>
+                  <span><span class="fig-num">Рис. 3</span> Публикация</span>
+                  <span class="fig-src">state-publication.png</span>
+                </figcaption>
+              </figure>
+              <figure class="plate">
+                <button class="plate-open" type="button" data-img="assets/img/state-evaluation.png" data-caption="Приём оценок: draft → open → closed, только вперёд." aria-label="Открыть схему статусов приёма оценок">
+                  <img src="assets/img/state-evaluation.png" alt="Статусы приёма оценок" loading="lazy" width="1568" height="932">
+                </button>
+                <figcaption>
+                  <span><span class="fig-num">Рис. 4</span> Приём оценок</span>
+                  <span class="fig-src">state-evaluation.png</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            <h3>Правила, которые определяют результат</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Правило</th>
+                    <th>Решение</th>
+                    <th>Зачем</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Итог эксперта</td>
+                    <td>Сумма баллов по критериям</td>
+                    <td>Прозрачно и совпадает с оценочным листом</td>
+                  </tr>
+                  <tr>
+                    <td>Итог команды</td>
+                    <td>Среднее отправленных итогов экспертов её аудитории</td>
+                    <td>Неполные оценки не блокируют итог, но дают предупреждение</td>
+                  </tr>
+                  <tr>
+                    <td>Вердикт</td>
+                    <td>Итог ≥ <code>passing_score</code>; неявка или нет оценок — «Не прошла»</td>
+                    <td>Порог только у предзащиты; защита оценивает проект без отбора</td>
+                  </tr>
+                  <tr>
+                    <td>Защита из предзащиты</td>
+                    <td>Одна защита на предзащиту; шаблон наследуется, команды переносятся</td>
+                    <td>Не терять результаты и не создавать дубли</td>
+                  </tr>
+                  <tr>
+                    <td>Правка опубликованного листа</td>
+                    <td>Создаётся копия в <code>draft</code>; старый шаблон остаётся <code>locked</code></td>
+                    <td>История оценок не меняется задним числом</td>
+                  </tr>
+                  <tr>
+                    <td>Комментарий эксперта</td>
+                    <td>Виден организатору и автору; студентам и наставникам — нет</td>
+                    <td>Минимизация доступа к субъективным формулировкам</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Контракт API: ошибка — часть спецификации</h3>
+            <p>
+              Все новые эндпоинты требуют JWT. Ошибки приходят в одном формате:
+              стабильный <code>code</code>, готовый русский <code>message</code>
+              и структурированные <code>details</code> для подсветки полей.
+              Доменная ошибка не может быть <code>500</code>.
+            </p>
+
+            <div class="codeblock">
+              <div class="codeblock-head"><span>HTTP · 422</span><span>POST /api/eval/events/{id}/open/</span></div>
+              <pre><code>{
+  <span class="k">"error"</span>: {
+    <span class="k">"code"</span>: <span class="s">"event_not_ready"</span>,
+    <span class="k">"message"</span>: <span class="s">"Нельзя открыть приём оценок: 2 команды без аудитории"</span>,
+    <span class="k">"details"</span>: {
+      <span class="k">"reasons"</span>: [
+        { <span class="k">"code"</span>: <span class="s">"teams_without_section"</span>, <span class="k">"count"</span>: <span class="n">2</span> },
+        { <span class="k">"code"</span>: <span class="s">"sections_without_experts"</span>, <span class="k">"sections"</span>: [<span class="s">"301"</span>] }
+      ]
+    }
+  }
+}</code></pre>
+            </div>
+
+            <p>
+              В реестре 50 кодов: 31 уже существует, 19 новых. Повторные
+              запросы идемпотентны там, где это безопасно: <code>PUT</code>
+              оценки перезаписывает результат, повтор <code>DELETE</code>
+              даёт <code>404</code> и считается успехом, повторная запись
+              в то же направление возвращает <code>200</code>, а не
+              <code>409</code>.
+            </p>
+
+            <div class="callout callout--open">
+              <span class="callout-label">Что не переносим из прототипа</span>
+              <ul>
+                <li>Переключатель ролей: меню строится как объединение ролей человека.</li>
+                <li>Расчёты только на клиенте: сервер — источник истины, клиент считает для отзывчивости.</li>
+                <li>Автоматические действия, которые меняют результат без подтверждения организатора.</li>
+              </ul>
+            </div>
+
+            <details>
+              <summary>Последовательность создания защиты из предзащиты</summary>
+              <div class="details-body">
+                <figure class="plate">
+                  <button class="plate-open" type="button" data-img="assets/img/seq-defense.png" data-caption="Создание защиты из предзащиты: проверка закрытия приёма, предпросмотр, перенос прошедших команд, уникальность защиты." aria-label="Открыть диаграмму последовательности создания защиты">
+                    <img src="assets/img/seq-defense.png" alt="Последовательность создания защиты из предзащиты" loading="lazy" width="1568" height="710">
+                  </button>
+                  <figcaption>
+                    <span><span class="fig-num">Рис. 5</span> Защита из предзащиты</span>
+                    <span class="fig-src">source/diagrams/seq-defense.png</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </details>
+          </div>
+
+          <aside class="margin" aria-label="Заметки к разделу">
+            <div class="margin-block">
+              <span class="margin-label">Ключевые числа</span>
+              <p><b>15 таблиц.</b> Три типа мероприятий. <b>50</b> кодов ошибок
+              на обе системы. Экран эксперта — <b>390 px</b>, автосохранение
+              черновика — <b>800 мс</b>.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Решения</span>
+              <p><b>ПР2</b> — шаблон защиты наследуется.<br>
+              <b>ПР4</b> — порядок можно менять, перенос между аудиториями после открытия — нет.<br>
+              <b>ПР11</b> — удаление эксперта с оценками только с подтверждением.<br>
+              <b>ПР12</b> — вес не вводится, его задаёт максимум.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Проверка</span>
+              <p>Сценарий A — предзащита с расписанием, 16 шагов.
+              Сценарий B — защита, 7 шагов. Сценарий C — акселератор, 10 шагов.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 04 SCHEDULE ================= -->
+      <section class="section" id="schedule" aria-labelledby="schedule-title">
+        <div class="section-grid">
+          <header class="section-head">
+            <div class="section-num">04<span>система 2</span></div>
+            <div>
+              <h2 id="schedule-title">Расписание: от сетки аудитории до слота студента</h2>
+              <p class="standfirst">
+                Организатор задаёт сетку, наставники отмечают недоступность
+                в пределах лимита, решатель расставляет команды, организатор
+                разбирает и публикует. Студент и наставник видят слот только
+                после публикации.
+              </p>
+            </div>
+          </header>
+
+          <div class="section-body">
+            <h3>Пять шагов мастера</h3>
+            <ol class="steps">
+              <li>
+                <h3>Команды и аудитории</h3>
+                <p>Правило допуска по статусам и семестру, «Подтянуть команды»,
+                   ручной обход для форс-мажора. Пока статусы не выбраны,
+                   массовое добавление недоступно.</p>
+              </li>
+              <li>
+                <h3>Сетка</h3>
+                <p>Длительность выступления, смена команд и кофебрейк
+                   у каждой аудитории. Слоты генерируются из времени мероприятия;
+                   изменение сетки показывает, сколько назначений будет сброшено.</p>
+              </li>
+              <li>
+                <h3>Сбор отметок</h3>
+                <p>Наставник указывает интервалы недоступности и причину
+                   в 3–300 символов. Лимит минут считается по запасу слотов
+                   в аудитории; сохранённые отметки при смене сетки не удаляются.</p>
+              </li>
+              <li>
+                <h3>Разбор</h3>
+                <p>Построение решателем, закрепление, обмен, добавление слотов
+                   за счёт сокращения кофебрейка. Для каждой непоставленной
+                   команды — причина, а не молчаливое отсутствие.</p>
+              </li>
+              <li>
+                <h3>Публикация</h3>
+                <p>Публикация атомарно пишет <code>section_id</code>
+                   и <code>position</code> в <code>event_teams</code>.
+                   После неё сетку менять нельзя, а перенос между аудиториями
+                   при открытом приёме оценок запрещён.</p>
+              </li>
+            </ol>
+
+            <h3>19 слотов из одного дня</h3>
+            <p>
+              Пример из документации: мероприятие 10:00–17:00, выступление
+              15 минут, смена 5 минут, кофебрейк 12:30–13:00. Слот 12:20
+              пересекает кофебрейк и отбрасывается; счётчик переходит на 13:00.
+            </p>
+
+            <div class="slot-timeline" aria-label="Пример сетки: 19 слотов с кофебрейком 12:30–13:00">
+              <div class="slot-scale">
+                <div class="slot"><i></i><span>10:00</span></div>
+                <div class="slot"><i></i><span>10:20</span></div>
+                <div class="slot"><i></i><span>10:40</span></div>
+                <div class="slot"><i></i><span>11:00</span></div>
+                <div class="slot"><i></i><span>11:20</span></div>
+                <div class="slot"><i></i><span>11:40</span></div>
+                <div class="slot"><i></i><span>12:00</span></div>
+                <div class="slot-break"><i></i><span>12:30–13:00</span></div>
+                <div class="slot"><i></i><span>13:00</span></div>
+                <div class="slot"><i></i><span>13:20</span></div>
+                <div class="slot"><i></i><span>13:40</span></div>
+                <div class="slot"><i></i><span>14:00</span></div>
+                <div class="slot"><i></i><span>14:20</span></div>
+                <div class="slot"><i></i><span>14:40</span></div>
+                <div class="slot"><i></i><span>15:00</span></div>
+                <div class="slot"><i></i><span>15:20</span></div>
+                <div class="slot"><i></i><span>15:40</span></div>
+                <div class="slot"><i></i><span>16:00</span></div>
+                <div class="slot"><i></i><span>16:20</span></div>
+                <div class="slot"><i></i><span>16:40</span></div>
+              </div>
+              <p class="slot-scroll-hint">Листайте сетку по горизонтали →</p>
+              <div class="slot-meta">
+                <span><b>19 слотов</b> · 7 до кофебрейка + 12 после</span>
+                <span>Без кофебрейка — 21 слот · последний 16:40–16:55</span>
+              </div>
+            </div>
+
+            <h3>Лимит отметок</h3>
+            <p>
+              Лимит — это защита от перегруженных отметок, а не гарантия
+              выполнимости расписания. Он одинаков для всех команд аудитории
+              и не зависит от чужих отметок, поэтому очерёдность подачи
+              не влияет на результат.
+            </p>
+
+            <div class="formula">
+              <span class="formula-label">Расчёт лимита и использованного времени</span>
+              <div class="formula-line">
+                <var>step</var> = <var>dur</var> + <var>gap</var>
+              </div>
+              <div class="formula-line">
+                <var>L</var>(team) = max(0, |slots(section)| − |teams(section)|) × <var>step</var>
+              </div>
+              <div class="formula-line">
+                <var>U</var>(team) = |{ s ∈ slots : отметка пересекает s }| × <var>step</var>
+              </div>
+              <p class="formula-note">
+                Отметка отклоняется, если <var>U</var> + <var>step</var> &gt; <var>L</var>.
+                При <var>L</var> = 0 наставник видит: «В ауд. X слотов столько же,
+                сколько команд, поэтому отметить время нельзя».
+              </p>
+            </div>
+
+            <div class="table-wrap">
+              <table class="compact">
+                <thead>
+                  <tr><th class="num">Слотов</th><th class="num">Команд</th><th class="num">Запас</th><th class="num">Лимит</th><th>Что видит наставник</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="num">19</td><td class="num">17</td><td class="num">2</td><td class="num">40 мин</td><td>«Можно отметить не больше 40 минут. Осталось 40»</td></tr>
+                  <tr><td class="num">21</td><td class="num">17</td><td class="num">4</td><td class="num">80 мин</td><td>«Можно отметить не больше 80 минут. Осталось 80»</td></tr>
+                  <tr><td class="num">19</td><td class="num">19</td><td class="num">0</td><td class="num">0</td><td>Отмечать нельзя: в аудитории нет запаса слотов</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Решатель: не жадный обход, а ограничения</h3>
+            <p>
+              Условие «наставник не в двух местах» связывает аудитории между
+              собой. Поэтому задача не сводится к паросочетанию и решается
+              как задача о назначениях с конфликтами.
+            </p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Часть</th><th>Содержание</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Жёсткие ограничения</td>
+                    <td>Один слот — одна команда; команда — только своя аудитория;
+                        закреплённые остаются; у наставника два выступления
+                        не пересекаются по времени в любых аудиториях.</td>
+                  </tr>
+                  <tr>
+                    <td>Мягкое условие</td>
+                    <td>Слот не пересекается с отметками. Если не складывается —
+                        минимизируется взвешенное число нарушений: принятая
+                        отметка весит 2, на проверке — 1.</td>
+                  </tr>
+                  <tr>
+                    <td>Реализация</td>
+                    <td>OR-Tools CP-SAT, один поток, <code>random_seed = seed</code>,
+                        таймаут 10 с. Одинаковый вход и seed дают одинаковый результат.</td>
+                  </tr>
+                  <tr>
+                    <td>Результат</td>
+                    <td>Назначения, причины для непоставленных команд и нарушенных
+                        отметок, запись в <code>schedule_runs</code> для разбора.</td>
+                  </tr>
+                  <tr>
+                    <td>Масштаб</td>
+                    <td>До 200 команд и 6 аудиторий; 50 команд × 3 аудитории
+                        должны строиться менее чем за 5 секунд.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Состояния расписания</h3>
+            <figure class="plate">
+              <button class="plate-open" type="button" data-img="assets/img/state-schedule.png" data-caption="Четыре состояния расписания: setup → collecting → draft → published, с перестроением и ручными правками." aria-label="Открыть схему состояний расписания">
+                <img src="assets/img/state-schedule.png" alt="Состояния расписания: setup, collecting, draft, published" loading="lazy" width="1568" height="312">
+              </button>
+              <figcaption>
+                <span><span class="fig-num">Рис. 6</span> Жизненный цикл расписания</span>
+                <span class="fig-src">source/diagrams/state-schedule.png</span>
+              </figcaption>
+            </figure>
+
+            <h3>Что происходит в пограничных случаях</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Случай</th><th>Поведение</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Изменили сетку в черновике</td>
+                    <td>Сохраняются назначения, чей слот остался; остальные
+                        сбрасываются с подтверждением. Новые слоты сами не занимаются.</td>
+                  </tr>
+                  <tr>
+                    <td>Перенос между аудиториями после открытия оценок</td>
+                    <td><code>409 move_after_open</code>: у аудиторий разные эксперты.
+                        Порядок внутри аудитории менять можно.</td>
+                  </tr>
+                  <tr>
+                    <td>Отметка после дедлайна</td>
+                    <td><code>409 collect_closed</code> по серверному времени;
+                        время клиента не используется.</td>
+                  </tr>
+                  <tr>
+                    <td>Решатель не уложился в таймаут</td>
+                    <td>Возвращается лучшее найденное решение с
+                        <code>result = partial</code> и списком причин.</td>
+                  </tr>
+                  <tr>
+                    <td>Команда без слота при публикации</td>
+                    <td><code>409 schedule_incomplete</code>; приём оценок
+                        не открывается, пока у всех команд нет позиции.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <details>
+              <summary>Полный цикл расписания: последовательность</summary>
+              <div class="details-body">
+                <figure class="plate">
+                  <button class="plate-open" type="button" data-img="assets/img/seq-schedule.png" data-caption="Последовательность от создания расписания и сбора отметок до построения и публикации." aria-label="Открыть диаграмму последовательности расписания">
+                    <img src="assets/img/seq-schedule.png" alt="Последовательность цикла расписания" loading="lazy" width="1568" height="1454">
+                  </button>
+                  <figcaption>
+                    <span><span class="fig-num">Рис. 7</span> Сбор отметок → построение → публикация</span>
+                    <span class="fig-src">source/diagrams/seq-schedule.png</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </details>
+
+            <blockquote class="pullquote">
+              <p>Лимит — защита от перегруженных отметок, а не гарантия выполнимости.</p>
+              <cite>09_decisions.md · ПР6</cite>
+            </blockquote>
+          </div>
+
+          <aside class="margin" aria-label="Заметки к разделу">
+            <div class="margin-block">
+              <span class="margin-label">Ключевые числа</span>
+              <p><b>7 таблиц.</b> <b>19</b> слотов в примере.
+              Таймаут решателя — <b>10 с</b>. <b>50 × 3</b> — менее 5 с.
+              До <b>200</b> команд и <b>6</b> аудиторий.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Решения</span>
+              <p><b>ПР6</b> — лимит не удаляет уже введённые отметки.<br>
+              <b>ПР17</b> — CP-SAT, seed, 10 с.<br>
+              <b>ПР21</b> — смена сетки сохраняет оставшиеся слоты.<br>
+              <b>ПР22</b> — перестроение только по кнопке.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Причины partial</span>
+              <p><code>all_slots_blocked</code>, <code>slot_shortage</code>,
+              <code>mentor_overlap</code>. Организатор видит не только
+              «не построилось», но и почему.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 05 MENTOR ================= -->
+      <section class="section" id="mentor" aria-labelledby="mentor-title">
+        <div class="section-grid">
+          <header class="section-head">
+            <div class="section-num">05<span>система 3</span></div>
+            <div>
+              <h2 id="mentor-title">Помесячная оценка наставников: считать честно и не терять историю</h2>
+              <p class="standfirst">
+                Отдельная фича внутри того же лидерборда: таблица «наставник ×
+                команда × критерий», снимок состава из API, формулы с явными
+                крайними случаями и закрытый месяц, который нельзя переписать.
+              </p>
+            </div>
+          </header>
+
+          <div class="section-body">
+            <div class="flow" aria-label="Жизненный цикл месяца оценки">
+              <div class="flow-step"><b>01 · draft</b><span>Критерии и состав месяца</span></div>
+              <div class="flow-step"><b>02 · active</b><span>Оценки и комментарии</span></div>
+              <div class="flow-step"><b>03 · closed</b><span>Фиксация и сводка</span></div>
+            </div>
+
+            <p>
+              В черновике собираются критерии и снимок состава. В активном месяце
+              организатор заполняет ячейки; каждая правка пишется в журнал
+              в той же транзакции. После фиксации месяц неизменяем, поэтому его
+              можно кэшировать и использовать в сводке без риска устаревания.
+            </p>
+
+            <h3>Три формулы, три следствия</h3>
+            <div class="formula">
+              <div class="formula-part">
+                <span class="formula-label">Процент строки</span>
+                <div class="formula-line">
+                  <var>p</var> =
+                  <span class="frac"><span>Σ баллы<sub>c</sub></span><span>Σ max<sub>c</sub></span></span>
+                  × 100
+                </div>
+              </div>
+              <div class="formula-part">
+                <span class="formula-label">Рейтинг за месяц</span>
+                <div class="formula-line">
+                  <var>R</var> = <span class="frac"><span>1</span><span>n</span></span>
+                  Σ <var>p<sub>i</sub></var>
+                </div>
+              </div>
+              <div class="formula-part">
+                <span class="formula-label">Итог за период</span>
+                <div class="formula-line">
+                  <var>S</var> = <span class="frac"><span>1</span><span>k</span></span>
+                  Σ <var>R<sub>j</sub></var>
+                </div>
+              </div>
+              <p class="formula-note">
+                Считаются только полностью оценённые строки. Месяц без рейтинга
+                не входит ни в числитель, ни в знаменатель. Пустая ячейка
+                (<code>null</code>) — не ноль.
+              </p>
+            </div>
+
+            <div class="table-wrap">
+              <table class="compact">
+                <thead>
+                  <tr><th>Наставник</th><th>Команда</th><th class="num">Баллы</th><th class="num">Процент</th><th>Рейтинг</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Лебедева</td><td>«Вектор»</td><td class="num">24 из 25</td><td class="num">96%</td><td>96% · по 1 из 1 команды</td></tr>
+                  <tr><td>Миронов</td><td>«КодМастер»</td><td class="num">21 из 25</td><td class="num">84%</td><td>80% · по 2 из 2 команд</td></tr>
+                  <tr><td>Миронов</td><td>«Север»</td><td class="num">19 из 25</td><td class="num">76%</td><td><span class="small">входит в среднее выше</span></td></tr>
+                  <tr><td>Соколова</td><td>«Нейрон»</td><td class="num">21 из 25</td><td class="num">84%</td><td>84% · по 1 из 3 команд</td></tr>
+                  <tr><td>Соколова</td><td>«Атлас»</td><td class="num">2 из 4 критериев</td><td class="num">—</td><td>«Не завершено», в рейтинг не входит</td></tr>
+                  <tr><td>Соколова</td><td>«Пульс кампуса»</td><td class="num">нет баллов</td><td class="num">—</td><td>«Не завершено», в рейтинг не входит</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-caption">Демо-данные ноября 2026. Этот пример — эталон для тестов T1–T5.</p>
+
+            <h3>Почему не JSON, как в прототипе</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Проблема структуры прототипа</th><th>Следствие</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Ключ содержит имя команды</td><td>Переименование или опечатка ломает связь с баллами</td></tr>
+                  <tr><td>Две команды с одинаковым именем</td><td>Одна перезаписывает другую</td></tr>
+                  <tr><td>Символ <code>|</code> в названии запрещён</td><td>Ограничение из формата ключа, а не из бизнеса</td></tr>
+                  <tr><td>Нет ссылочной целостности</td><td>Удаление критерия оставляет «висячие» баллы</td></tr>
+                  <tr><td>Нет истории</td><td>Нельзя ответить, кто и когда поставил балл</td></tr>
+                  <tr><td>Весь месяц — одна запись</td><td>Двое одновременно сохраняющих теряют правки друг друга целиком</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Что даёт нормализованная схема</h3>
+            <ol class="lead-list">
+              <li>
+                <b>Состав — только из API, без ручного редактирования</b>
+                <span>Два источника истины разошлись бы в первый же месяц.
+                Снимок фиксируется на месяц, а имена сохраняются на момент
+                синхронизации.</span>
+              </li>
+              <li>
+                <b>Подготовка месяца идемпотентна</b>
+                <span><code>prepare</code> копирует критерии и подтягивает состав
+                в одной транзакции; повторный вызов возвращает то же тело,
+                а не создаёт дубли.</span>
+              </li>
+              <li>
+                <b>Уникальность — ограничениями БД</b>
+                <span><code>UNIQUE(month_id, team_id)</code>,
+                <code>UNIQUE(entry_id, criterion_id)</code>: проверка
+                «прочитал — вставил» в сервисе пропускает дубль при гонке,
+                ограничение — нет.</span>
+              </li>
+              <li>
+                <b>Оптимистичная блокировка на уровне ячейки</b>
+                <span>Двое организаторов, заполняющих разные ячейки, не мешают
+                друг другу. Конфликт возникает только на одной и той же ячейке:
+                <code>409 version_conflict</code>.</span>
+              </li>
+              <li>
+                <b>Журнал — в одной транзакции с правкой</b>
+                <span>Пишет сервис, а не триггер: только он знает актора из JWT.
+                Если транзакция откатилась, «висящих» строк аудита нет.</span>
+              </li>
+            </ol>
+
+            <div class="plate-row">
+              <figure class="plate">
+                <button class="plate-open" type="button" data-img="assets/img/erd-mentor.png" data-caption="ER-модель оценки наставников: годы, месяцы, критерии, состав, строки, баллы, синхронизация и аудит." aria-label="Открыть ER-модель оценки наставников">
+                  <img src="assets/img/erd-mentor.png" alt="ER-диаграмма оценки наставников" loading="lazy" width="2352" height="2739">
+                </button>
+                <figcaption>
+                  <span><span class="fig-num">Рис. 8</span> ER-модель оценки наставников</span>
+                  <span class="fig-src">mentor-eval-docs</span>
+                </figcaption>
+              </figure>
+              <figure class="plate">
+                <button class="plate-open" type="button" data-img="assets/img/prepare.png" data-caption="Подготовка месяца: копия критериев из прошлого месяца и снимок состава из API лидерборда." aria-label="Открыть диаграмму подготовки месяца">
+                  <img src="assets/img/prepare.png" alt="Последовательность подготовки месяца" loading="lazy" width="2352" height="1524">
+                </button>
+                <figcaption>
+                  <span><span class="fig-num">Рис. 9</span> Подготовка месяца</span>
+                  <span class="fig-src">source/diagrams/prepare.png</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="callout callout--open">
+              <span class="callout-label">Что нельзя решать молча</span>
+              <p>
+                В документации 22 вопроса. Пять из них меняют цифры или
+                видимость данных, поэтому вынесены явно:
+              </p>
+              <ul>
+                <li><b>Q1.</b> Скрытый вес критериев: максимум 10 даёт 40% итога, остальные — по 20%.</li>
+                <li><b>Q7.</b> Аудит и персональные данные: кто видит историю и как долго.</li>
+                <li><b>Q9.</b> Ничьи: места подряд <code>1, 2, 3</code> или соревновательное <code>1, 2, 2, 4</code>.</li>
+                <li><b>Q12.</b> Публичный рейтинг наставника: период и аудитория.</li>
+                <li><b>Q21.</b> Перенос команды к другому наставнику, если у строки уже есть баллы.</li>
+              </ul>
+            </div>
+
+            <details>
+              <summary>Сохранение ячейки и конфликт версий</summary>
+              <div class="details-body">
+                <figure class="plate">
+                  <button class="plate-open" type="button" data-img="assets/img/score-save.png" data-caption="Сохранение ячейки: optimistic locking, пересчёт строки и рейтинга, запись в аудит." aria-label="Открыть диаграмму сохранения ячейки">
+                    <img src="assets/img/score-save.png" alt="Последовательность сохранения ячейки оценки" loading="lazy" width="2352" height="1683">
+                  </button>
+                  <figcaption>
+                    <span><span class="fig-num">Рис. 10</span> Сохранение ячейки</span>
+                    <span class="fig-src">source/diagrams/score-save.png</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </details>
+
+            <blockquote class="pullquote">
+              <p>Пустая ячейка — это отсутствие значения, а не ноль.</p>
+              <cite>04_calculations.md · правило расчёта</cite>
+            </blockquote>
+          </div>
+
+          <aside class="margin" aria-label="Заметки к разделу">
+            <div class="margin-block">
+              <span class="margin-label">Ключевые числа</span>
+              <p><b>8 таблиц.</b> До <b>40</b> наставников, <b>80</b> команд,
+              <b>400</b> ячеек в месяц. До <b>4 800</b> строк баллов в год
+              и <b>50 000</b> за 10 лет.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Производительность</span>
+              <p><code>GET /months/{key}/</code> — p95 200 мс, p99 400 мс.<br>
+              <code>GET /summary/</code> за год — p95 400 мс, p99 800 мс.
+              Сводка — один SQL-агрегат, без материализованного представления.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Границы</span>
+              <p>Состав не редактируется в фиче. Нет WebSocket, Redis,
+              микросервиса и автозакрытия месяца. CSV собирается на клиенте.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 06 DATABASE ================= -->
+      <section class="section" id="database" aria-labelledby="database-title">
+        <div class="section-grid">
+          <header class="section-head">
+            <div class="section-num">06<span>данные</span></div>
+            <div>
+              <h2 id="database-title">Полная база: 47 таблиц, 369 полей</h2>
+              <p class="standfirst">
+                ERD сводит в одну схему фактическое ядро из репозитория,
+                две системы мероприятий и расписания, помесячную оценку
+                наставников и фронтенд. Тридцать одна таблица — новая;
+                ядро не переписывается.
+              </p>
+            </div>
+          </header>
+
+          <div class="section-body">
+            <p class="lede">
+              Это не ERD «по документам». Схема сверена с кодом: типами
+              идентификаторов, фактическими ключами, миграциями и тем, что
+              реально создаёт синхронизация. Поэтому в ней есть и найденные
+              расхождения, и решения, которых в исходных документах не было.
+            </p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Слой</th><th class="num">Таблиц</th><th class="num">Полей</th><th>Источник</th><th>Статус</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>0. Ядро и идентичность</td><td class="num">17</td><td class="num">135</td><td>репозиторий + <code>departments</code></td><td><span class="chip">есть / справочник</span></td></tr>
+                  <tr><td>1. Мероприятия и оценка</td><td class="num">15</td><td class="num">114</td><td><code>05_events_backend.md</code></td><td><span class="chip amber">новое</span></td></tr>
+                  <tr><td>2. Расписание</td><td class="num">7</td><td class="num">54</td><td><code>07_schedule_backend.md</code></td><td><span class="chip amber">новое</span></td></tr>
+                  <tr><td>3. Оценка наставников</td><td class="num">8</td><td class="num">66</td><td><code>06_data_model.md</code></td><td><span class="chip amber">новое</span></td></tr>
+                  <tr><td><strong>Итого</strong></td><td class="num"><strong>47</strong></td><td class="num"><strong>369</strong></td><td>44 доменные + 3 <code>auth_*</code></td><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <figure class="plate">
+              <button class="plate-open" type="button" data-img="assets/img/erd-full.png" data-caption="Полная ER-модель лидерборда: 47 таблиц, ядро, мероприятия, расписание и оценка наставников." aria-label="Открыть полную ER-модель базы">
+                <img src="assets/img/erd-full.png" alt="Полная ER-диаграмма базы лидерборда на 47 таблиц" loading="lazy" width="1568" height="1760">
+              </button>
+              <figcaption>
+                <span><span class="fig-num">Рис. 11</span> Полная карта связей. Атрибуты — на доменных диаграммах и в <code>schema.sql</code></span>
+                <span class="fig-src">db-erd/erd-full.png</span>
+              </figcaption>
+            </figure>
+
+            <h3>Доменные диаграммы</h3>
+            <div class="gallery">
+              <figure class="plate">
+                <button class="plate-open" type="button" data-img="assets/img/erd-core.png" data-caption="Ядро: студенты, проекты, команды, рейтинг, согласия и синхронизация." aria-label="Открыть ER-модель ядра">
+                  <img src="assets/img/erd-core.png" alt="ER-модель ядра лидерборда" loading="lazy" width="1568" height="1526">
+                </button>
+                <figcaption><span><span class="fig-num">Рис. 12</span> Ядро и идентичность</span><span class="fig-src">erd-core.png</span></figcaption>
+              </figure>
+              <figure class="plate">
+                <button class="plate-open" type="button" data-img="assets/img/erd-events-eval.png" data-caption="Мероприятия и оценка: шаблоны, критерии, аудитории, эксперты, команды, баллы." aria-label="Открыть ER-модель мероприятий">
+                  <img src="assets/img/erd-events-eval.png" alt="ER-модель мероприятий и оценки" loading="lazy" width="1568" height="680">
+                </button>
+                <figcaption><span><span class="fig-num">Рис. 13</span> Мероприятия и оценка</span><span class="fig-src">erd-events-eval.png</span></figcaption>
+              </figure>
+              <figure class="plate">
+                <button class="plate-open" type="button" data-img="assets/img/erd-events-accelerator.png" data-caption="Акселератор: направления, тренеры, записи и материалы." aria-label="Открыть ER-модель акселератора">
+                  <img src="assets/img/erd-events-accelerator.png" alt="ER-модель акселератора" loading="lazy" width="1568" height="930">
+                </button>
+                <figcaption><span><span class="fig-num">Рис. 14</span> Акселератор</span><span class="fig-src">erd-events-accelerator.png</span></figcaption>
+              </figure>
+              <figure class="plate">
+                <button class="plate-open" type="button" data-img="assets/img/erd-schedule-db.png" data-caption="Расписание: расписание мероприятия, сетки, слоты, назначения, отметки, история построений и допуск." aria-label="Открыть ER-модель расписания">
+                  <img src="assets/img/erd-schedule-db.png" alt="ER-модель расписания" loading="lazy" width="1568" height="790">
+                </button>
+                <figcaption><span><span class="fig-num">Рис. 15</span> Расписание</span><span class="fig-src">erd-schedule.png</span></figcaption>
+              </figure>
+              <figure class="plate">
+                <button class="plate-open" type="button" data-img="assets/img/erd-mentor-eval.png" data-caption="Оценка наставников: учебные годы, месяцы, критерии, состав, строки, баллы, синхронизация, аудит." aria-label="Открыть ER-модель оценки наставников">
+                  <img src="assets/img/erd-mentor-eval.png" alt="ER-модель оценки наставников" loading="lazy" width="1568" height="772">
+                </button>
+                <figcaption><span><span class="fig-num">Рис. 16</span> Оценка наставников</span><span class="fig-src">erd-mentor-eval.png</span></figcaption>
+              </figure>
+              <figure class="plate">
+                <button class="plate-open" type="button" data-img="assets/img/erd-events.png" data-caption="Альтернативная ER-модель мероприятий из документации: удобна для чтения логики, но не для типов PostgreSQL." aria-label="Открыть ER-модель мероприятий из документации">
+                  <img src="assets/img/erd-events.png" alt="ER-модель мероприятий из документации" loading="lazy" width="1568" height="1160">
+                </button>
+                <figcaption><span><span class="fig-num">Рис. 17</span> Мероприятия: логическая модель</span><span class="fig-src">source/diagrams/erd-events.png</span></figcaption>
+              </figure>
+            </div>
+
+            <h3>Что нашлось при сверке кода и документации</h3>
+            <div class="findings">
+              <article class="finding">
+                <div class="finding-num">R1</div>
+                <div>
+                  <h3>В ядре нет отделений</h3>
+                  <p>В документации <code>Department</code> — внешняя сущность, в репозитории её нет. Без неё не работают <code>events.department_id</code> и отбор «команды отделения».</p>
+                  <p class="fix"><b>Решение:</b> таблица <code>departments</code> и nullable <code>projects.department_id</code>; backfill — из <code>students.faculty</code>.</p>
+                </div>
+              </article>
+              <article class="finding">
+                <div class="finding-num">R2</div>
+                <div>
+                  <h3>У команды нет идентификатора витрины</h3>
+                  <p>Синхронизация активности ищет команду по id витрины, но <code>teams</code> его не хранит. Это дефект сопоставления, а не логики.</p>
+                  <p class="fix"><b>Решение:</b> <code>teams.external_id</code> + <code>UNIQUE(project_id)</code>, потому что синхронизация создаёт одну команду на проект.</p>
+                </div>
+              </article>
+              <article class="finding">
+                <div class="finding-num">R3</div>
+                <div>
+                  <h3>Наставник в документе — bigint, в коде — логин</h3>
+                  <p>Публичный id человека в лидерборде — <code>students.login</code> (varchar), а не число. Документ оценки наставников ждал <code>mentor_id bigint</code> без FK.</p>
+                  <p class="fix"><b>Решение:</b> <code>mentor_login → students.login</code>, <code>entries.team_id → teams.team_id</code>; настоящие FK вместо «чисел, связность обеспечивает синхронизация».</p>
+                </div>
+              </article>
+              <article class="finding">
+                <div class="finding-num">R4</div>
+                <div>
+                  <h3>Несколько наставников у команды</h3>
+                  <p>Схема <code>student_teams</code> допускает нескольких наставников, а месячная оценка требует одного.</p>
+                  <p class="fix"><b>Решение:</b> <code>student_teams.is_primary</code> + частичный уникальный индекс «один основной наставник на команду».</p>
+                </div>
+              </article>
+              <article class="finding">
+                <div class="finding-num">R5</div>
+                <div>
+                  <h3>Синхронизация не создаёт строк «Наставник»</h3>
+                  <p><code>sync_team_members_from_projects</code> берёт только участников и игнорирует <code>project.ownerId</code>. Без этого у оценки наставников и расписания нет источника.</p>
+                  <p class="fix"><b>Решение:</b> создавать <code>rol='Наставник'</code> из владельца проекта; приоритет — «Наставник», если человек есть и в участниках.</p>
+                </div>
+              </article>
+              <article class="finding">
+                <div class="finding-num">R6</div>
+                <div>
+                  <h3>«Человек» в документах — это две таблицы</h3>
+                  <p>Документы смешивают учётную запись и профиль. В репозитории это <code>auth_user</code> и <code>students</code>, связанные 1:1.</p>
+                  <p class="fix"><b>Решение:</b> «человек» = <code>auth_user</code>, «студент/наставник» = <code>students</code>; роли — <code>auth_group</code> + <code>auth_user_groups</code>, <code>mentor</code> — производная.</p>
+                </div>
+              </article>
+              <article class="finding">
+                <div class="finding-num">R12</div>
+                <div>
+                  <h3>Легаси-поле <code>expert_score</code> не используется</h3>
+                  <p>Оценки живут в <code>evaluations</code>; поле в ядре не синхронизируется с ними и не должно участвовать в новых мероприятиях.</p>
+                  <p class="fix"><b>Решение:</b> оставить как есть, не переносить в расчёты; зафиксировать в ERD как legacy.</p>
+                </div>
+              </article>
+              <article class="finding">
+                <div class="finding-num">R16</div>
+                <div>
+                  <h3>Типы идентификаторов не совпадают с «условными bigint»</h3>
+                  <p><code>auth_user.id</code> — integer, <code>teams.team_id</code> — integer, <code>students.login</code> — varchar(50).</p>
+                  <p class="fix"><b>Решение:</b> типы взяты из фактических моделей; все FK выровнены. Иначе PostgreSQL не даст создать ограничения.</p>
+                </div>
+              </article>
+            </div>
+
+            <h3>Инварианты: что держит схема, а что сервис</h3>
+            <p>
+              Схема гарантирует то, что можно выразить ограничением: уникальность
+              участия, один слот на команду, один балл на ячейку, допустимые
+              статусы, размер файла, причину отметки 3–300 символов. Сервис
+              проверяет межтабличные правила: эксперт только в одной аудитории,
+              балл из уровней критерия, слот в аудитории команды, лимит отметок.
+            </p>
+            <div class="table-wrap">
+              <table class="compact">
+                <thead>
+                  <tr><th>Гарантия</th><th>Механизм</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Одно мероприятие — одна запись оценки</td><td><code>UNIQUE(event_evaluations.event_id)</code></td></tr>
+                  <tr><td>Одна защита из предзащиты</td><td><code>UNIQUE(source_event_id)</code></td></tr>
+                  <tr><td>Один слот — одна команда, команда — один слот</td><td>два <code>UNIQUE</code> в <code>slot_assignments</code></td></tr>
+                  <tr><td>Один и тот же снимок состава не применяется дважды</td><td><code>UNIQUE(month_id, source_version)</code></td></tr>
+                  <tr><td>Балл не больше максимума критерия</td><td>триггер <code>mentor_eval_scores_points_trg</code></td></tr>
+                  <tr><td>Слот в аудитории команды</td><td>проверка сервиса</td></tr>
+                  <tr><td>Сетка не меняется после публикации</td><td>статус расписания + сервис</td></tr>
+                  <tr><td>Причина отметки очищается через 30 дней</td><td>задача планировщика</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout">
+              <span class="callout-label">Что не храним</span>
+              <p>
+                Итоги, вердикты, рейтинги, прогресс, <code>maxScore</code>,
+                <code>criteriaCount</code>, <code>usedIn</code>, эффективный
+                статус записи и лимит отметок — вычисляются запросами, views
+                или в памяти. Денормализация под отчёты была бы дороже
+                и создала бы второй источник истины.
+              </p>
+            </div>
+
+            <h3>Словарь полей: 369 из 369</h3>
+            <p>
+              Для каждого поля описан бизнес-смысл и источник: модель или
+              миграция репозитория, раздел документации подсистемы либо решение
+              согласования R1–R16. Покрытие проверяется командой; она же
+              собирает словарь из <code>schema.sql</code>.
+            </p>
+            <div class="table-wrap">
+              <table class="compact">
+                <thead>
+                  <tr><th>Поле <code>events</code></th><th>Тип</th><th>Бизнес-смысл</th><th>Откуда</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>type</code></td><td class="mono">varchar(20)</td><td>predefense, defense, accelerator; не меняется</td><td>05_events_backend §5.2.4</td></tr>
+                  <tr><td><code>event_date</code></td><td class="mono">date</td><td>Дата мероприятия; вместе со временем задаёт границы</td><td>05_events_backend §5.2.4</td></tr>
+                  <tr><td><code>publication_status</code></td><td class="mono">varchar(10)</td><td>draft / published; анонс только у published</td><td>05_events_backend §5.2.4</td></tr>
+                  <tr><td><code>registration_opens_at</code></td><td class="mono">timestamptz</td><td>Автоматическое открытие записи; только акселератор</td><td>05_events_backend · ПР10</td></tr>
+                  <tr><td><code>department_id</code></td><td class="mono">bigint</td><td>Отделение для фильтра и пула команд</td><td>05_events_backend · R1</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="codeblock">
+              <div class="codeblock-head"><span>Проверка покрытия</span><span>db-erd</span></div>
+              <pre><code><span class="c">$</span> python3 tools/field_dictionary.py --check
+<span class="s">OK: 47 таблиц, 369 полей — все описаны, лишних нет.</span></code></pre>
+            </div>
+
+            <h3>Миграции: без пересоздания ядра</h3>
+            <div class="table-wrap">
+              <table class="compact">
+                <thead>
+                  <tr><th>Шаг</th><th>Что</th><th>Риск / откат</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="num">0</td><td>Реальный вход и группы <code>student/expert/organizer/trainer</code></td><td>Не схема, но условие релиза</td></tr>
+                  <tr><td class="num">1</td><td><code>departments</code>, <code>projects.department_id</code>, <code>teams.external_id</code>, <code>is_primary</code></td><td>Нужен backfill; уникальность ловит дубли</td></tr>
+                  <tr><td class="num">2</td><td>Таблицы мероприятий и шаблонов</td><td>Только новые; откат — DROP</td></tr>
+                  <tr><td class="num">3</td><td>Таблицы расписания</td><td>Зависят от слоя 2</td></tr>
+                  <tr><td class="num">4</td><td>Таблицы оценки наставников</td><td>Зависят от <code>students/teams</code></td></tr>
+                  <tr><td class="num">5</td><td><code>v_teams</code>, <code>v_mentor_teams</code>, триггер</td><td>Откат — DROP VIEW / TRIGGER</td></tr>
+                  <tr><td class="num">6</td><td>Backfill: отделения, внешний id, наставники, <code>is_primary</code></td><td>Данные, не схема</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Одиннадцать вопросов остаются открытыми: значения статусов
+              витрины, чем заполнять отделение проекта, несколько наставников,
+              тип <code>mentorId</code> в API, слияние журналов, публичный
+              рейтинг, срок хранения причин и системный актор в журнале.
+              Они зафиксированы, а не спрятаны в коде.
+            </p>
+
+            <blockquote class="pullquote">
+              <p>Нельзя удалить человека, команду или шаблон, на которые ссылается история оценок.</p>
+              <cite>db-erd · R15</cite>
+            </blockquote>
+          </div>
+
+          <aside class="margin" aria-label="Заметки к разделу">
+            <div class="margin-block">
+              <span class="margin-label">Состав схемы</span>
+              <p><b>31 новая таблица:</b> 1 справочник + 15 мероприятий + 7 расписания + 8 наставников.
+              Ядро — 17 таблиц, из них 4 интеграционные правки.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Файлы</span>
+              <p><code>schema.sql</code> — DDL, views, триггер.<br>
+              <code>FIELD_DICTIONARY.md</code> — 369 полей.<br>
+              <code>erd-full.png</code> — 47 таблиц.<br>
+              <code>docker-compose.yml</code> — демо-БД PostgreSQL 16.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Проверяемость</span>
+              <p>Схема поднимается в Docker; словарь сверяется с
+              <code>information_schema.columns</code>. Это не картинка,
+              а работающая DDL-модель.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 07 QUALITY ================= -->
+      <section class="section" id="quality" aria-labelledby="quality-title">
+        <div class="section-grid">
+          <header class="section-head">
+            <div class="section-num">07<span>контракты</span></div>
+            <div>
+              <h2 id="quality-title">Контракты, которые можно проверять</h2>
+              <p class="standfirst">
+                Требование заканчивается не фразой «должно работать», а кодом
+                ошибки, полем в таблице, поведением экрана и приёмочной
+                проверкой. Ниже — то, что связывает эти четыре уровня.
+              </p>
+            </div>
+          </header>
+
+          <div class="section-body">
+            <h3>API: единые правила для двух систем</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Аспект</th><th>Решение</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Базы путей</td><td><code>/api/events/</code>, <code>/api/eval/</code>, <code>/api/schedule/</code>; завершающий slash</td></tr>
+                  <tr><td>Аутентификация</td><td>JWT, access 30 минут + refresh; все новые эндпоинты — <code>IsAuthenticated</code></td></tr>
+                  <tr><td>Права</td><td><code>IsOrganizer</code>, <code>IsExpertOfSection</code>, <code>IsTrainerOfTrack</code>, <code>IsMentorOfTeam</code>; проверка объекта, не только роли</td></tr>
+                  <tr><td>Формат</td><td>JSON, <code>snake_case</code>, имена совпадают с колонками ERD; даты ISO 8601</td></tr>
+                  <tr><td>Время</td><td>Серверное время; для лидерборда — <code>Asia/Tomsk</code>, для оценки наставников — <code>Europe/Moscow</code> (Q14)</td></tr>
+                  <tr><td>Конкурентность</td><td><code>If-Match</code> и <code>version</code>; несовпадение — <code>409 stale_version</code></td></tr>
+                  <tr><td>Идемпотентность</td><td>Повтор <code>PUT</code> оценки безопасен; повтор <code>DELETE</code> — успех; повтор <code>POST</code> на достигнутом состоянии — <code>409</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <details>
+              <summary>Аудит до начала работ: 9 бэкенд- и 5 фронтенд-дефектов</summary>
+              <div class="details-body">
+                <div class="table-wrap">
+                  <table class="compact">
+                    <thead><tr><th>№</th><th>Что было не так</th><th>Что зафиксировано</th></tr></thead>
+                    <tbody>
+                      <tr><td class="mono">B1</td><td><code>authenticate_user</code> принимает любой логин и пароль</td><td>Настоящий вход по ПР1; тест, падающий при активной заглушке</td></tr>
+                      <tr><td class="mono">B2</td><td>Согласие выдаёт группу <code>student</code> всем</td><td>Только при найденной записи в <code>students</code>; <code>expert</code>/<code>trainer</code> — по назначению</td></tr>
+                      <tr><td class="mono">B3</td><td><code>/api/auth/me/</code> возвращает одну роль</td><td>Массив <code>roles[]</code>; меню строится по нему</td></tr>
+                      <tr><td class="mono">B4</td><td>Обработчик подменяет <code>code</code>, доменная ошибка даёт <code>500</code></td><td>Доменные ошибки — наследники <code>APIException</code>, свой код и статус</td></tr>
+                      <tr><td class="mono">B5</td><td><code>DEFAULT_PERMISSION_CLASSES = AllowAny</code></td><td><code>IsAuthenticated</code> + проверки роли на всех новых маршрутах</td></tr>
+                      <tr><td class="mono">B6</td><td>Нет хранилища материалов</td><td>S3-совместимое хранилище или <code>MEDIA_ROOT</code> с подписанными ссылками</td></tr>
+                      <tr><td class="mono">B7</td><td>Нет структуры приложений</td><td><code>events</code> → <code>evaluations</code> → <code>schedule</code>; тест импортов</td></tr>
+                      <tr><td class="mono">B8</td><td>Нет влияния верхнего модуля на нижний</td><td>Три реестра: <code>OpenGuard</code>, <code>OrderControl</code>, <code>AnnouncementEnricher</code></td></tr>
+                      <tr><td class="mono">B9</td><td>Нет журнала изменений</td><td><code>audit_log</code>, запись в одной транзакции, хранение не менее года</td></tr>
+                      <tr><td class="mono">F1</td><td>Пути фронтенда не совпадают с бэкендом</td><td>Константы <code>EVENTS_BASE</code>, <code>EVAL_BASE</code>, <code>SCHEDULE_BASE</code></td></tr>
+                      <tr><td class="mono">F2</td><td>В <code>AuthUser</code> нет ролей</td><td><code>roles: Role[]</code>; меню и гарды читают только их</td></tr>
+                      <tr><td class="mono">F3</td><td><code>401</code> разлогинивает пользователя</td><td>Тихое обновление access-токена и один повтор запроса</td></tr>
+                      <tr><td class="mono">F4</td><td>Нет мобильной навигации</td><td>Экраны эксперта и наставника работают на 390 px</td></tr>
+                      <tr><td class="mono">F5</td><td>Кнопки смены роли нет</td><td>Меню — объединение ролей человека; переключатель не нужен</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <h3>Ошибки: 50 кодов, один формат</h3>
+            <p>
+              Код машиночитаемый и стабильный; новые коды не вводятся без
+              записи в реестр. Фронтенд разбирает <code>code</code>, а не текст
+              и не HTTP-статус. Если кода нет в таблице поведения — показывает
+              <code>message</code> и кнопку «Повторить».
+            </p>
+            <div class="codeblock">
+              <div class="codeblock-head"><span>Формат ошибки</span><span>все модули</span></div>
+              <pre><code>{
+  <span class="k">"error"</span>: {
+    <span class="k">"code"</span>: <span class="s">"schedule_incomplete"</span>,
+    <span class="k">"message"</span>: <span class="s">"Нельзя опубликовать: у 2 команд нет слота"</span>,
+    <span class="k">"details"</span>: { <span class="k">"unplaced"</span>: [<span class="n">55</span>, <span class="n">61</span>] }
+  }
+}</code></pre>
+            </div>
+
+            <h3>Роли: матрица и проверки на уровне объекта</h3>
+            <p class="table-mobile-note">На телефоне в матрице скрыты запреты «—»: показаны только роли, которым действие разрешено.</p>
+            <div class="table-wrap">
+              <table class="matrix compact">
+                <thead>
+                  <tr>
+                    <th>Действие</th>
+                    <th>Орг.</th>
+                    <th>Эксперт</th>
+                    <th>Тренер</th>
+                    <th>Студент</th>
+                    <th>Наставник</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Создать и опубликовать мероприятие</td><td class="yes">✔</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+                  <tr><td>Оценить команду</td><td class="no">—</td><td class="part">◐</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+                  <tr><td>Настроить и опубликовать расписание</td><td class="yes">✔</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+                  <tr><td>Поставить отметку недоступности</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="part">◐</td></tr>
+                  <tr><td>Записаться на направление</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✔</td><td class="no">—</td></tr>
+                  <tr><td>Видеть свой слот</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="part">◐</td><td class="part">◐</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-caption">✔ — можно; ◐ — только свои объекты; — нельзя. Столбцы — роли, а не люди: у человека может быть несколько ролей.</p>
+
+            <h3>Нефункциональные требования: цифры и способ проверки</h3>
+            <div class="table-wrap">
+              <table class="compact">
+                <thead>
+                  <tr><th>Требование</th><th>Значение</th><th>Проверка</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Масштаб мероприятия</td><td>до 200 команд и 6 аудиторий; сверх — предупреждение, не отказ</td><td>нагрузочный тест 200 × 6</td></tr>
+                  <tr><td>Построение расписания</td><td>10 с; при превышении — лучшее решение и <code>partial</code></td><td>тест с задержкой решателя</td></tr>
+                  <tr><td>Продовый ориентир</td><td>50 команд × 3 аудитории — менее 5 с</td><td>нагрузочный тест до релиза</td></tr>
+                  <tr><td>Экран эксперта</td><td>390 px; цель касания 44 × 44 px</td><td>проверка в браузере</td></tr>
+                  <tr><td>Доступность</td><td>клавиатура, скринридер, контраст ≥ 4,5:1</td><td>axe + ручная проверка</td></tr>
+                  <tr><td>Оценка наставников: месяц</td><td>p95 200 мс, p99 400 мс</td><td>замер на объёме 80 × 5</td></tr>
+                  <tr><td>Сводка за год</td><td>p95 400 мс, p99 800 мс</td><td>один SQL-агрегат</td></tr>
+                  <tr><td>Надёжность</td><td>RPO 24 ч (закрытый месяц — 1 ч), RTO 4 ч</td><td>регламент бэкапов + PITR</td></tr>
+                  <tr><td>Причина отметки</td><td>3–300 символов; текст очищается через 30 дней</td><td>тест границ + задача очистки</td></tr>
+                  <tr><td>Журнал изменений</td><td>не менее года; запись в одной транзакции с изменением</td><td>тест «изменение без записи невозможно»</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Трассировка: правило → код → данные → проверка</h3>
+            <div class="table-wrap">
+              <table class="compact">
+                <thead>
+                  <tr><th>Правило</th><th>Ответ API</th><th>Данные</th><th>Приёмка</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>E3: конец позже начала</td><td><code>invalid_time_range</code></td><td><code>events.end_time</code></td><td>AT-E3</td></tr>
+                  <tr><td>R12: команда без позиции</td><td><code>event_not_ready</code> · <code>teams_without_position</code></td><td><code>event_teams.position</code></td><td>AT-R12</td></tr>
+                  <tr><td>S3: балл не из уровней</td><td><code>invalid_score</code></td><td><code>evaluation_scores.score</code></td><td>AT-S3</td></tr>
+                  <tr><td>P10: публикация неполного расписания</td><td><code>schedule_incomplete</code></td><td><code>slot_assignments</code></td><td>SC-N10</td></tr>
+                  <tr><td>Версия ячейки устарела</td><td><code>version_conflict</code></td><td><code>mentor_eval_scores.version</code></td><td>тест конкурентной правки</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--dark">
+              <span class="callout-label">Приёмка</span>
+              <p>
+                Сценарий A — предзащита с расписанием: 16 шагов от создания
+                мероприятия до создания защиты. Сценарий B — защита из
+                предзащиты: 7 шагов. Сценарий C — акселератор: 10 шагов.
+                Отдельно — 17 негативных и конкурентных сценариев: гонка
+                за последнее место, две одновременные публикации, устаревшая
+                версия, оценка после закрытия.
+              </p>
+            </div>
+
+            <blockquote class="pullquote">
+              <p>Тексты — часть контракта.</p>
+              <cite>02_context.md · принцип</cite>
+            </blockquote>
+          </div>
+
+          <aside class="margin" aria-label="Заметки к разделу">
+            <div class="margin-block">
+              <span class="margin-label">Проверяемые числа</span>
+              <p><b>46</b> НФТ у двух систем, <b>50</b> кодов ошибок,
+              <b>16 + 7 + 10</b> шагов сквозных сценариев,
+              <b>17</b> негативных и конкурентных.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Аудит до начала работ</span>
+              <p><b>9</b> дефектов бэкенда: заглушка входа, согласие,
+              одна роль, <code>AllowAny</code>, обработчик ошибок,
+              хранилище, структура приложений, реестры, журнал.
+              <b>5</b> правок фронтенда: пути, роли, <code>401</code>,
+              мобильная навигация, меню по ролям.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Почему это аналитика</span>
+              <p>Правило не считается переданным, пока не определены
+              его ответ API, поле данных и проверка. Иначе разработка
+              придумывает контракт сама.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Расхождение зон времени</span>
+              <p>Лидерборд — <code>Asia/Tomsk</code>, оценка наставников —
+              <code>Europe/Moscow</code>. Это зафиксированный вопрос Q14,
+              а не скрытая настройка.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 08 DECISIONS ================= -->
+      <section class="section" id="decisions" aria-labelledby="decisions-title">
+        <div class="section-grid">
+          <header class="section-head">
+            <div class="section-num">08<span>решения</span></div>
+            <div>
+              <h2 id="decisions-title">22 решения и цена их изменения</h2>
+              <p class="standfirst">
+                Решения — не догадки, а значения по умолчанию с основанием
+                и адресом применения. У каждого есть цена изменения:
+                настройка, одно правило в сервисе или миграция.
+              </p>
+            </div>
+          </header>
+
+          <div class="section-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>№</th><th>Решение</th><th>Основание</th><th>Цена изменения</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">ПР1</td>
+                    <td>Настоящий вход вместо заглушки <code>authenticate_user</code>; студент и наставник — по корпоративной почте</td>
+                    <td>Без реальной аутентификации релиз невозможен</td>
+                    <td><span class="chip amber">миграция + вуз</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">ПР3</td>
+                    <td>Команда без слота не видна экспертам; приём не открыть, пока есть команда без позиции</td>
+                    <td>Инвариант «оцениваем только команду с позицией» проще исключений</td>
+                    <td><span class="chip">одно правило</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">ПР4</td>
+                    <td>Порядок внутри аудитории менять можно; перенос между аудиториями после открытия оценок — нельзя</td>
+                    <td>Оценки привязаны к участию, а не к позиции; у аудиторий разные эксперты</td>
+                    <td><span class="chip">одно правило</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">ПР5</td>
+                    <td>Причина отметки — 3–300 символов; видят только организатор и автор; текст очищается через 30 дней</td>
+                    <td>Минимизация данных и 152-ФЗ</td>
+                    <td><span class="chip amber">миграция + юрист</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">ПР6</td>
+                    <td>Лимит отметок не удаляет уже введённые отметки; превышение помечается, новые блокируются</td>
+                    <td>Потеря введённых данных хуже временного превышения</td>
+                    <td><span class="chip">настройка</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">ПР11</td>
+                    <td>Эксперта с оценками можно удалить только с <code>confirm</code>; оценки остаются в итоге</td>
+                    <td>Нельзя терять результаты оценивания</td>
+                    <td><span class="chip">одно правило</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">ПР14</td>
+                    <td><code>audit_log</code> для публикаций, статусов, неявок, слотов и решений по отметкам; хранится не менее года</td>
+                    <td>Подотчётность для спорных результатов</td>
+                    <td><span class="chip amber">миграция</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">ПР17</td>
+                    <td>OR-Tools CP-SAT, один поток, <code>seed</code>, таймаут 10 с, лексикографическая цель</td>
+                    <td>Воспроизводимость и предсказуемое время</td>
+                    <td><span class="chip">настройка</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">ПР21</td>
+                    <td>Смена сетки в черновике сохраняет назначения на оставшихся слотах, остальные сбрасывает с подтверждением</td>
+                    <td>Не терять ручную работу организатора без необходимости</td>
+                    <td><span class="chip">одно правило</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">ПР22</td>
+                    <td>Перестроение — только по кнопке; автоматического <code>fill</code> после правок нет</td>
+                    <td>Результат не должен меняться без действия человека</td>
+                    <td><span class="chip">одно правило</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <details>
+              <summary>Все 22 решения — краткий реестр</summary>
+              <div class="details-body">
+                <div class="table-wrap">
+                  <table class="compact">
+                    <thead><tr><th>№</th><th>Тема</th><th>Решение</th></tr></thead>
+                    <tbody>
+                      <tr><td>ПР1</td><td>Вход и роли</td><td>Настоящая аутентификация, сопоставление с витриной, приглашения внешним экспертам и тренерам</td></tr>
+                      <tr><td>ПР2</td><td>Лист защиты</td><td>Шаблон предзащиты по умолчанию; проходного балла нет; при публикации шаблон блокируется</td></tr>
+                      <tr><td>ПР3</td><td>Команда без слота</td><td>Не видна экспертам; приём не открыть, пока есть команда без позиции</td></tr>
+                      <tr><td>ПР4</td><td>Порядок</td><td>Внутри аудитории — можно; между аудиториями после открытия — запрещено</td></tr>
+                      <tr><td>ПР5</td><td>Причины и 152-ФЗ</td><td>3–300 символов, доступ только организатору и автору, очистка через 30 дней</td></tr>
+                      <tr><td>ПР6</td><td>Лимит отметок</td><td>Формула без изменений; сохранённые отметки не удаляются при смене сетки</td></tr>
+                      <tr><td>ПР7</td><td>Допуск</td><td>Статусы выбирает организатор; «Закрыт» не допускается; ручной обход разрешён</td></tr>
+                      <tr><td>ПР8</td><td>Записавшиеся</td><td>Тренер видит ФИО и группу; организатор — ещё и дату записи</td></tr>
+                      <tr><td>ПР9</td><td>Удаление направления</td><td>С записями нельзя; лимит можно уменьшить ниже числа записанных</td></tr>
+                      <tr><td>ПР10</td><td>Окно записи</td><td>Открытие по расписанию, закрытие к началу мероприятия; ручной выключатель</td></tr>
+                      <tr><td>ПР11</td><td>Удаление эксперта</td><td>С оценками — только с подтверждением; оценки остаются</td></tr>
+                      <tr><td>ПР12</td><td>Вес критерия</td><td>Не вводится; вес задаётся максимумом</td></tr>
+                      <tr><td>ПР13</td><td>Окончание мероприятия</td><td><code>event_date + end_time</code>, Asia/Tomsk</td></tr>
+                      <tr><td>ПР14</td><td>Журнал</td><td><code>audit_log</code>, не менее года, в одной транзакции с изменением</td></tr>
+                      <tr><td>ПР15</td><td>Комментарий эксперта</td><td>Виден организатору и автору; студентам и наставникам — нет</td></tr>
+                      <tr><td>ПР16</td><td>Расписание</td><td>Создать до открытия оценок; удалить до публикации; порядок при публикации заменяется</td></tr>
+                      <tr><td>ПР17</td><td>Решатель</td><td>CP-SAT, seed, 10 с, приоритеты: команды → нарушения отметок → разброс</td></tr>
+                      <tr><td>ПР18</td><td>Хвосты прошлой фичи</td><td>Неявка/нет оценок → не прошла; одна защита; ручное добавление с пометкой</td></tr>
+                      <tr><td>ПР19</td><td>Неявка и лимит</td><td>Команда с неявкой не занимает слот и не входит в расчёт лимита</td></tr>
+                      <tr><td>ПР20</td><td>Масштаб</td><td>До 200 команд и 6 аудиторий; сетка у каждого мероприятия своя</td></tr>
+                      <tr><td>ПР21</td><td>Смена сетки</td><td>Сохраняются назначения на оставшихся слотах; остальные сбрасываются с подтверждением</td></tr>
+                      <tr><td>ПР22</td><td>Перестроение</td><td>Только по кнопке; автоматический <code>fill</code> — лишь после «Добавить слоты»</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <h3>Допущения, которые нельзя выдать за требования</h3>
+            <div class="table-wrap">
+              <table class="compact">
+                <thead>
+                  <tr><th>Допущение</th><th>Содержание</th><th>Значение по умолчанию</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono">A26</td><td>Команды не выбирают время, расписание строит система</td><td>кнопки «Записаться» нет</td></tr>
+                  <tr><td class="mono">A27</td><td>Правило допуска по статусам и семестру</td><td>статусы выбирает организатор; «Закрыт» запрещён</td></tr>
+                  <tr><td class="mono">A29</td><td>Аудитории бронирует и раскладывает организатор</td><td>автораспределения нет</td></tr>
+                  <tr><td class="mono">A34</td><td>Формула лимита отметок временная</td><td><code>(slots − teams) × step</code>; размер утверждает заказчик</td></tr>
+                  <tr><td class="mono">A35</td><td>Наставник не в двух местах одновременно</td><td>жёсткое ограничение решателя</td></tr>
+                  <tr><td class="mono">A41</td><td>Запись на акселератор</td><td>одно направление, лимит, окно записи</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--open">
+              <span class="callout-label">Что осталось подтвердить</span>
+              <p>
+                Провайдер входа, правовая оценка хранения причин, размер лимита
+                отметок, значения статусов команд и «архив», отделение проекта,
+                несколько наставников у команды, публичность рейтинга.
+                Для каждого пункта уже есть значение по умолчанию, поэтому
+                разработка не блокируется, а решение не маскируется под факт.
+              </p>
+            </div>
+
+            <h3>Что не входит в первую версию</h3>
+            <p>
+              Письма и push, публикация итогов студентам, редактирование
+              опубликованного мероприятия, экспорт итогов в Excel/PDF,
+              мобильные экраны организатора, антивирусная проверка файлов,
+              автораспределение команд по аудиториям, границы семестра из API
+              ТПУ и список причин отметки вместо свободного текста.
+              Это осознанная граница, а не забытые требования.
+            </p>
+
+            <blockquote class="pullquote">
+              <p>Изменение фиксируется новой строкой, затем правится раздел, затем тест.</p>
+              <cite>09_decisions.md · порядок изменения</cite>
+            </blockquote>
+          </div>
+
+          <aside class="margin" aria-label="Заметки к разделу">
+            <div class="margin-block">
+              <span class="margin-label">Три цены изменения</span>
+              <p><b>Настройка</b> — ПР6, ПР17, ПР20.<br>
+              <b>Одно правило</b> — ПР3, ПР4, ПР10, ПР16, ПР19, ПР21, ПР22.<br>
+              <b>Миграция</b> — ПР1, ПР5, ПР14.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Реестр допущений</span>
+              <p>A26–A41. Часть принята, часть не подтверждена заказчиком.
+              В документе они помечены явно, а не растворены в тексте.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Открытые вопросы БД</span>
+              <p><b>11</b> пунктов: статусы витрины, отделение проекта,
+              несколько наставников, тип <code>mentorId</code>, слияние
+              журналов, публичный рейтинг, срок хранения причин, системный
+              актор и другие.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 09 PLAN ================= -->
+      <section class="section" id="plan" aria-labelledby="plan-title">
+        <div class="section-grid">
+          <header class="section-head">
+            <div class="section-num">09<span>внедрение</span></div>
+            <div>
+              <h2 id="plan-title">Как это превращается в разработку</h2>
+              <p class="standfirst">
+                Восемь волн, 15 бэкенд-пакетов и 12 фронтенд-пакетов.
+                Пакет закрывается по критерию приёмки, а не по факту
+                «код написан». Зависимости и блокеры видны заранее.
+              </p>
+            </div>
+          </header>
+
+          <div class="section-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Волна</th><th>Что</th><th>Пакеты</th><th>Блокеры</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="num">0</td><td>Фундамент: приложения, ошибки, права, журнал</td><td class="mono">B1–B3</td><td>Провайдер входа для B2</td></tr>
+                  <tr><td class="num">1</td><td>Мероприятия и анонсы</td><td class="mono">B4</td><td>—</td></tr>
+                  <tr><td class="num">2</td><td>Оценочные листы, аудитории, команды</td><td class="mono">B5–B6</td><td>—</td></tr>
+                  <tr><td class="num">3</td><td>Приём оценок и итоги</td><td class="mono">B7–B8</td><td>—</td></tr>
+                  <tr><td class="num">4</td><td>Акселератор и материалы</td><td class="mono">B9–B10</td><td>Файловое хранилище</td></tr>
+                  <tr><td class="num">5</td><td>Расписание: сетка, слоты, сбор отметок</td><td class="mono">B11–B12</td><td>Размер лимита A34</td></tr>
+                  <tr><td class="num">6</td><td>Построение и публикация</td><td class="mono">B13–B14</td><td>Решатель + нагрузочный тест</td></tr>
+                  <tr><td class="num">7</td><td>Выгрузки и печатные формы</td><td class="mono">B15</td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-caption">Фронтенд F1–F12 идёт параллельно: сначала на моках, затем на контрактах. Волна 5 не начинается раньше волны 2: расписание читает команды и аудитории.</p>
+
+            <h3>Что можно начать до ответов заказчика</h3>
+            <ol class="lead-list">
+              <li><b>B1, B3, B5, B6</b><span>Структура приложений, права, шаблоны, аудитории и команды не зависят от открытых вопросов.</span></li>
+              <li><b>F1–F5</b><span>Каркас, типы, API-клиент и экраны на моках: контракты уже зафиксированы.</span></li>
+              <li><b>Формула лимита, слоты, решатель</b><span>Зависят от A34 и A35 только в значениях по умолчанию, но не в коде.</span></li>
+              <li><b>Аутентификация</b><span>Разрабатывается на локальных учётных записях; замена провайдера не меняет контракты.</span></li>
+            </ol>
+
+            <h3>Риски и меры</h3>
+            <div class="table-wrap">
+              <table class="compact">
+                <thead><tr><th>Риск</th><th>Влияние</th><th>Мера</th></tr></thead>
+                <tbody>
+                  <tr><td>Заглушка входа попадает в релиз</td><td>критическое</td><td>ПР1 в критериях релиза; тест, падающий при активной заглушке</td></tr>
+                  <tr><td>Решатель не укладывается в 5 с</td><td>высокое</td><td>нагрузочный тест до релиза; таймаут и <code>partial</code> как штатный режим</td></tr>
+                  <tr><td>Витрина не отдаёт статусы команд</td><td>среднее</td><td>статусы задаёт организатор; ручное добавление команд</td></tr>
+                  <tr><td>Причины отметок содержат лишние ПДн</td><td>высокое</td><td>подсказка, 300 символов, очистка через 30 дней, доступ по роли</td></tr>
+                  <tr><td>Прототип используют как спецификацию</td><td>среднее</td><td>разделы «Что не переносить»; сверка текстов на приёмке</td></tr>
+                  <tr><td>Два организатора правят одно расписание</td><td>среднее</td><td><code>version</code>, <code>If-Match</code>, <code>409 stale_version</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Артефакты</h3>
+            <div class="artifact-list">
+              <div class="artifact">
+                <code>leaderboard-docs/</code>
+                <p>Sphinx: две системы, 13 разделов, 12 диаграмм, 22 решения, 46 НФТ, сквозные сценарии и план.</p>
+                <span>13 разделов</span>
+              </div>
+              <div class="artifact">
+                <code>mentor-eval-docs/</code>
+                <p>Sphinx: помесячная оценка, формулы, 8 таблиц, контракты, 22 вопроса, план B1–B9 / F1–F7.</p>
+                <span>13 разделов</span>
+              </div>
+              <div class="artifact">
+                <code>db-erd/</code>
+                <p>Целевая схема PostgreSQL: 47 таблиц, 369 полей, 6 ERD, DDL, views, триггер, демо-база.</p>
+                <span>47 таблиц</span>
+              </div>
+              <div class="artifact">
+                <code>leaderboard-analytics/</code>
+                <p>Этот сайт: статическая демонстрация аналитической работы для защиты.</p>
+                <span>HTML</span>
+              </div>
+            </div>
+
+            <h3>Как проверить за пять минут</h3>
+            <ol class="lead-list">
+              <li><b>Открыть полную ERD</b><span>Увидеть 47 таблиц и связи между ядром, мероприятиями, расписанием и оценкой наставников.</span></li>
+              <li><b>Открыть словарь полей</b><span>Проверить, что у каждого из 369 полей есть бизнес-смысл и источник.</span></li>
+              <li><b>Запустить проверку покрытия</b><span><code>python3 tools/field_dictionary.py --check</code> — ответ должен совпасть с 47/369.</span></li>
+              <li><b>Прочитать сценарий A и матрицу приёмки</b><span>Убедиться, что правило доходит до кода ошибки, поля и проверки, а не остаётся абзацем.</span></li>
+            </ol>
+
+            <div class="callout">
+              <span class="callout-label">Результат</span>
+              <p>
+                Команда получает не «макет и пожелания», а проектную систему:
+                модель данных, контракты, поведение, ограничения, порядок работ
+                и критерии приёмки. Заказчик видит, какие решения приняты,
+                какие допущения требуют подтверждения и что именно входит в первую
+                версию.
+              </p>
+            </div>
+          </div>
+
+          <aside class="margin" aria-label="Заметки к разделу">
+            <div class="margin-block">
+              <span class="margin-label">Пакеты</span>
+              <p><b>15</b> бэкенд-пакетов B1–B15, <b>12</b> фронтенд-пакетов F1–F12.
+              Каждый закрывается критерием, а не объёмом кода.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Порядок</span>
+              <p>Волна 5 не раньше волны 2. Нагрузочный тест — только волна 6.
+              Фронтенд на моках идёт параллельно волнам 1–3.</p>
+            </div>
+            <div class="margin-block">
+              <span class="margin-label">Ссылки</span>
+              <p>Публичные репозитории: <a href="https://github.com/alinapolk/leaderboard_project" target="_blank" rel="noreferrer">бэкенд</a>,
+              <a href="https://github.com/logutenko713/Leaderboard" target="_blank" rel="noreferrer">фронтенд</a>,
+              <a href="https://eop10.github.io/LeaderBoardTest/" target="_blank" rel="noreferrer">прототип</a>.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= FOOTER ================= -->
+      <footer class="footer">
+        <div class="footer-grid">
+          <div>
+            <h2>Системная аналитика лидерборда ТПУ</h2>
+            <p>
+              Демонстрационный сайт проектной документации: два контура,
+              помесячная оценка наставников и целевая база данных.
+              Составлен по версиям документов от 16–17 ноября 2026 года.
+            </p>
+            <a class="to-top" href="#top">Наверх ↑</a>
+          </div>
+          <div>
+            <div class="footer-logos">
+              <img src="assets/img/tpu-logo.png" alt="ТПУ" width="829" height="179">
+              <img src="assets/img/ishitr-logo.png" alt="ИШИТР" width="1325" height="179">
+            </div>
+            <div class="footer-meta">
+              Лидерборд ТПУ · 2026<br>
+              Документация v2.0 · ERD v1.0<br>
+              Оценка наставников v2.1<br>
+              Статус: черновик для согласования
+            </div>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <a class="to-top-fab" id="to-top-fab" href="#top" aria-label="Наверх">↑</a>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр диаграммы" hidden>
+    <button class="lightbox-close" type="button" id="lightbox-close">Закрыть · Esc</button>
+    <figure>
+      <img id="lightbox-img" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
